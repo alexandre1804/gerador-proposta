@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Proposta — Freelancer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: #e0ddd4;
+      --border-strong: #c8c5bb;
+      --text: #1a1917;
+      --text2: #5c5a54;
+      --text3: #9b9890;
+      --accent: #1a56db;
+      --accent-light: #e8f0fd;
+      --accent-text: #1a3a8f;
+      --green: #0f6e56;
+      --green-light: #e1f5ee;
+      --green-text: #085041;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--accent-light);
+      color: var(--accent-text);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .field { margin-bottom: 1.1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--text3); }
+
+    textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239b9890' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text2);
+      transition: all 0.12s;
+      user-select: none;
+    }
+
+    .badge.active {
+      background: var(--accent-light);
+      color: var(--accent-text);
+      border-color: #a8bef5;
+    }
+
+    .badge:hover { border-color: var(--border-strong); }
+    .badge.active:hover { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover { background: #333; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--surface2); }
+
+    #output { display: none; margin-top: 1.5rem; }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .output-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .result-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .copied-toast {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--green-text);
+      background: var(--green-light);
+      padding: 4px 10px;
+      border-radius: 99px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      margin-left: 8px;
+    }
+
+    .copied-toast.show { opacity: 1; }
+
+    .char-note {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">Workana · 99Freelas · Freelancer.com</div>
+    <h1>Gerador de Proposta</h1>
+    <p class="subtitle">Preencha os campos abaixo e gere uma proposta personalizada para projetos de automação e chatbot.</p>
+  </header>
+
+  <!-- Card 1: Sobre você -->
+  <div class="card">
+    <p class="card-title">Sobre você</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="nome">Seu nome</label>
+        <input type="text" id="nome" placeholder="Ex: Alexandre" />
+      </div>
+      <div class="field">
+        <label for="anos">Anos de experiência</label>
+        <input type="number" id="anos" placeholder="Ex: 3" min="0" max="30" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Especialidades (selecione as que se aplicam)</label>
+      <div class="badges" id="badges">
+        <span class="badge active" onclick="toggle(this)">Chatbots com IA</span>
+        <span class="badge" onclick="toggle(this)">WhatsApp API</span>
+        <span class="badge" onclick="toggle(this)">Automação n8n/Make</span>
+        <span class="badge" onclick="toggle(this)">FAQ inteligente</span>
+        <span class="badge" onclick="toggle(this)">Integração com CRM</span>
+        <span class="badge" onclick="toggle(this)">LLMs / Claude / GPT</span>
+        <span class="badge" onclick="toggle(this)">Atendimento 24/7</span>
+        <span class="badge" onclick="toggle(this)">Node.js / Python</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="case">Projeto ou case de referência <span style="color:var(--text3);font-weight:400">(opcional)</span></label>
+      <input type="text" id="case" placeholder="Ex: Chatbot de suporte para loja de e-commerce com 300+ FAQs" />
+    </div>
+  </div>
+
+  <!-- Card 2: Proposta -->
+  <div class="card">
+    <p class="card-title">Detalhes da proposta</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="prazo">Prazo estimado</label>
+        <select id="prazo">
+          <option value="">Selecione...</option>
+          <option>3–5 dias</option>
+          <option>1 semana</option>
+          <option>2 semanas</option>
+          <option>3–4 semanas</option>
+          <option>A definir após briefing</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tom">Tom da proposta</label>
+        <select id="tom">
+          <option value="profissional">Profissional e direto</option>
+          <option value="consultivo">Consultivo e questionador</option>
+          <option value="resultados">Focado em resultados</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pergunta">Pergunta ao cliente <span style="color:var(--text3);font-weight:400">(opcional)</span></label>
+      <input type="text" id="pergunta" placeholder="Ex: O sistema precisa integrar com algum CRM ou sistema existente?" />
+    </div>
+
+    <button class="btn-primary" onclick="gerarProposta()">Gerar proposta</button>
+  </div>
+
+  <!-- Output -->
+  <div id="output">
+    <div class="output-header">
+      <span class="output-label">Proposta gerada</span>
+      <div style="display:flex;align-items:center;">
+        <span class="copied-toast" id="toast">Copiado!</span>
+        <button class="btn-secondary" onclick="copiar()">Copiar texto</button>
+      </div>
+    </div>
+    <div class="result-box" id="texto-proposta"></div>
+    <p class="char-note" id="char-count"></p>
+  </div>
+
+</div>
+
+<script>
+  function toggle(el) {
+    el.classList.toggle('active');
+  }
+
+  function getEspecialidades() {
+    return Array.from(document.querySelectorAll('#badges .badge.active'))
+      .map(b => b.textContent).join(', ');
+  }
+
+  function gerarProposta() {
+    const nome = document.getElementById('nome').value.trim() || 'Freelancer';
+    const anos = document.getElementById('anos').value.trim();
+    const especialidades = getEspecialidades();
+    const caso = document.getElementById('case').value.trim();
+    const prazo = document.getElementById('prazo').value || 'a definir após alinhamento';
+    const tom = document.getElementById('tom').value;
+    const pergunta = document.getElementById('pergunta').value.trim();
+
+    const experienciaStr = anos ? `${anos} anos de experiência` : 'experiência comprovada';
+    const especialidadesStr = especialidades || 'desenvolvimento de soluções inteligentes de atendimento';
+
+    let proposta = '';
+
+    if (tom === 'consultivo') {
+      proposta = `Olá! Sou ${nome}, especialista em ${especialidadesStr} com ${experienciaStr} em projetos de automação e IA conversacional.
+
+Li com atenção a descrição do projeto. A proposta de criar um sistema de respostas automatizadas com linguagem natural e foco em usabilidade é exatamente a área onde atuo.
+
+Minha abordagem começa por entender as perguntas mais frequentes dos seus usuários e mapear os fluxos de comunicação antes de escrever qualquer linha de código. Isso garante que o sistema resolva problemas reais — não apenas tecnicamente bem construído, mas útil na prática.
+${caso ? `\nUm exemplo próximo do que você busca: desenvolvi recentemente "${caso}", com resultado expressivo na redução de tickets manuais.\n` : ''}
+A solução que entregaria incluiria: tratamento de intenções com linguagem natural, fallback inteligente para casos não mapeados, painel de acompanhamento de perguntas não respondidas e fácil manutenção pelo time sem precisar de dev.
+
+Prazo estimado: ${prazo}.
+
+${pergunta ? `Uma pergunta antes de finalizar minha proposta: ${pergunta}` : 'Podemos agendar uma conversa rápida para entender melhor o contexto e te enviar um orçamento exato?'}`;
+    } else if (tom === 'resultados') {
+      proposta = `Olá! Sou ${nome} — ${experienciaStr} em sistemas de atendimento automatizado com IA.
+
+Projetos como o seu costumam gerar resultados concretos quando bem estruturados: redução de 60–80% no volume de atendimentos manuais, respostas em menos de 2 segundos e disponibilidade 24/7 sem custo adicional por volume.
+${caso ? `\nEntregue recentemente: "${caso}". Posso compartilhar detalhes se quiser.\n` : ''}
+O que eu entregaria para esse projeto:
+• Sistema com processamento de linguagem natural para as perguntas mais comuns
+• Fallback para atendimento humano quando necessário
+• Dashboard para monitorar perguntas não respondidas e melhorar continuamente
+• Documentação para que seu time consiga atualizar sem depender de dev
+
+Prazo: ${prazo}. Sem surpresas no meio do caminho.
+
+${pergunta ? `Antes de fechar proposta, preciso entender: ${pergunta}` : 'Me chama para uma conversa de 15 min — prefiro entender o cenário antes de colocar um número.'}`;
+    } else {
+      proposta = `Olá! Sou ${nome}, com ${experienciaStr} em ${especialidadesStr}.
+
+Seu projeto está alinhado com o que faço: criar sistemas de atendimento automatizado que funcionam de verdade — com linguagem natural, respostas claras e mínima necessidade de intervenção humana.
+${caso ? `\nJá executei projetos semelhantes, como: "${caso}".\n` : ''}
+A solução incluiria processamento de perguntas frequentes com NLP, fluxos de conversa bem estruturados, integração com canais de preferência (WhatsApp, web, etc.) e painel de gestão para atualizações contínuas.
+
+Prazo estimado para entrega: ${prazo}.
+
+${pergunta ? `Para afinar a proposta: ${pergunta}` : 'Fico à disposição para um alinhamento rápido. Pode me chamar aqui pela plataforma.'}`;
+    }
+
+    document.getElementById('texto-proposta').textContent = proposta;
+    document.getElementById('char-count').textContent = `${proposta.length} caracteres`;
+    const out = document.getElementById('output');
+    out.style.display = 'block';
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copiar() {
+    const texto = document.getElementById('texto-proposta').textContent;
+    navigator.clipboard.writeText(texto).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    });
+  }
+</script>
+</body>
+</html>
