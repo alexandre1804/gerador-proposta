@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Captador de Emails de Negócios</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: #e0ddd4;
+      --border-strong: #c8c5bb;
+      --text: #1a1917;
+      --text2: #5c5a54;
+      --text3: #9b9890;
+      --accent: #1a56db;
+      --accent-light: #e8f0fd;
+      --accent-text: #1a3a8f;
+      --green: #0f6e56;
+      --green-light: #e1f5ee;
+      --green-text: #085041;
+      --red: #c0392b;
+      --red-light: #fdecea;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* ── Header ── */
+    header { margin-bottom: 28px; }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: var(--text2); font-size: .875rem; margin-top: 4px; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: .875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text2);
+      margin-bottom: 16px;
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: .8125rem; font-weight: 500; color: var(--text2); }
+    input[type="text"], input[type="password"] {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: .9375rem;
+      background: var(--surface2);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+      background: var(--surface);
+    }
+    .hint { font-size: .75rem; color: var(--text3); }
+
+    /* ── Toggle ── */
+    .toggle-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .toggle-row label { font-size: .875rem; color: var(--text2); cursor: pointer; margin-bottom: 0; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px;
+      border: none; border-radius: var(--radius-sm);
+      font-size: .9375rem; font-weight: 500;
+      cursor: pointer; transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: .9; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text2);
+    }
+    .btn-ghost:hover { background: var(--surface2); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { opacity: .9; }
+    .btn-sm { padding: 5px 10px; font-size: .8125rem; }
+
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+    /* ── Progress log ── */
+    #progress-box {
+      display: none;
+      background: #1a1917;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: .8125rem;
+      color: #c8c5bb;
+      max-height: 140px;
+      overflow-y: auto;
+      margin-top: 16px;
+    }
+    #progress-box p { margin: 2px 0; }
+    #progress-box p.ok { color: #4caf7d; }
+    #progress-box p.err { color: #f08080; }
+
+    /* ── Filters ── */
+    .filters-row {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;
+    }
+    .filters-row .form-group { flex: 1; min-width: 140px; }
+    .filters-row .form-group label { font-size: .8125rem; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex; gap: 20px; flex-wrap: wrap;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: .875rem;
+    }
+    .stat span { color: var(--text2); }
+    .stat strong { color: var(--text); }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    thead th {
+      background: var(--surface2);
+      padding: 9px 12px;
+      text-align: left;
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text2);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    td { padding: 9px 12px; vertical-align: top; }
+    td.name { font-weight: 500; max-width: 200px; }
+    td.emails { color: var(--green); font-family: 'Courier New', monospace; font-size: .8125rem; }
+    td.emails.empty { color: var(--text3); font-style: italic; font-family: inherit; }
+    td a { color: var(--accent); text-decoration: none; }
+    td a:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: .7rem;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--green-light); color: var(--green-text); }
+    .badge-gray  { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+
+    /* ── Pagination ── */
+    .pagination { display: flex; gap: 8px; align-items: center; margin-top: 16px; justify-content: center; }
+    .pagination button {
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer; font-size: .875rem;
+    }
+    .pagination button:disabled { opacity: .4; cursor: not-allowed; }
+    .pagination button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .page-info { font-size: .8125rem; color: var(--text2); }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center; padding: 48px 24px; color: var(--text3);
+    }
+    .empty svg { display: block; margin: 0 auto 16px; opacity: .4; }
+    .empty h3 { font-size: 1rem; color: var(--text2); margin-bottom: 6px; }
+    .empty p { font-size: .875rem; }
+
+    /* ── Notification toast ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1a1917; color: #fff;
+      padding: 10px 18px; border-radius: var(--radius-sm);
+      font-size: .875rem; box-shadow: 0 4px 24px rgba(0,0,0,.18);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--green); }
+    #toast.error   { background: var(--red); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Captador de Emails de Negócios</h1>
+    <p>Pesquise negócios por nicho e localização e extraia emails dos seus sites.</p>
+  </header>
+
+  <!-- Search card -->
+  <div class="card">
+    <div class="card-title">Nova Busca</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="niche">Nicho / Segmento</label>
+        <input id="niche" type="text" placeholder="ex: dentistas, academias, restaurantes" />
+      </div>
+      <div class="form-group">
+        <label for="location">Cidade / Região</label>
+        <input id="location" type="text" placeholder="ex: São Paulo SP, Curitiba PR" />
+      </div>
+      <div class="form-group full">
+        <label for="api-key">Chave da Google Maps API <span style="color:var(--text3)">(opcional)</span></label>
+        <input id="api-key" type="password" placeholder="AIza... — deixe vazio para usar busca gratuita" />
+        <span class="hint">Sem chave: usa busca do Google (menos resultados). Com chave: usa Places API (mais preciso).</span>
+      </div>
+      <div class="form-group full">
+        <div class="toggle-row">
+          <input type="checkbox" id="scrape-emails" checked />
+          <label for="scrape-emails">Rastrear sites dos negócios para extrair emails automaticamente</label>
+        </div>
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-primary" id="btn-search" onclick="startSearch()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Buscar
+      </button>
+    </div>
+    <div id="progress-box"></div>
+  </div>
+
+  <!-- Results card -->
+  <div class="card">
+    <div class="card-title">Leads Salvos</div>
+
+    <div class="filters-row" style="margin-bottom:16px">
+      <div class="form-group">
+        <label>Filtrar por nicho</label>
+        <input id="f-niche" type="text" placeholder="todos" oninput="debounceLoad()" />
+      </div>
+      <div class="form-group">
+        <label>Filtrar por localização</label>
+        <input id="f-location" type="text" placeholder="todas" oninput="debounceLoad()" />
+      </div>
+      <div class="form-group" style="justify-content:flex-end">
+        <label>&nbsp;</label>
+        <div class="toggle-row">
+          <input type="checkbox" id="f-email" onchange="loadLeads(1)" />
+          <label for="f-email">Só com email</label>
+        </div>
+      </div>
+    </div>
+
+    <div id="stats-bar" class="stats-bar" style="display:none">
+      <div class="stat"><span>Total: </span><strong id="s-total">0</strong></div>
+      <div class="stat"><span>Com email: </span><strong id="s-emails">0</strong></div>
+      <div class="stat"><span>Sem email: </span><strong id="s-noemail">0</strong></div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="leads-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Nicho</th>
+            <th>Localização</th>
+            <th>Emails</th>
+            <th>Telefone</th>
+            <th>Site</th>
+            <th>Nota</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+    </div>
+
+    <div id="empty-state" class="empty" style="display:none">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+      </svg>
+      <h3>Nenhum lead encontrado</h3>
+      <p>Faça uma busca acima para captar emails de negócios.</p>
+    </div>
+
+    <div id="pagination" class="pagination" style="display:none"></div>
+
+    <div class="actions-row" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red)" onclick="clearLeads()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Limpar resultados filtrados
+      </button>
+    </div>
+  </div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+  let currentPage = 1;
+  let debounceTimer;
+
+  function debounceLoad() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => loadLeads(1), 400);
+  }
+
+  async function loadLeads(page = 1) {
+    currentPage = page;
+    const niche    = document.getElementById('f-niche').value.trim();
+    const location = document.getElementById('f-location').value.trim();
+    const onlyEmail = document.getElementById('f-email').checked;
+
+    const params = new URLSearchParams({ page, per_page: 50 });
+    if (niche)    params.set('niche', niche);
+    if (location) params.set('location', location);
+    if (onlyEmail) params.set('only_email', 'true');
+
+    const res  = await fetch('/api/leads?' + params);
+    const data = await res.json();
+
+    renderTable(data.leads);
+    renderPagination(data.total, data.page, data.per_page);
+    updateStats(data.total, data.leads);
+  }
+
+  function renderTable(leads) {
+    const body  = document.getElementById('leads-body');
+    const empty = document.getElementById('empty-state');
+    body.innerHTML = '';
+
+    if (!leads.length) {
+      empty.style.display = 'block';
+      document.getElementById('stats-bar').style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    document.getElementById('stats-bar').style.display = 'flex';
+
+    leads.forEach((l, i) => {
+      const emailHtml = l.emails
+        ? `<td class="emails">${l.emails.split(',').map(e => `<div>${e.trim()}</div>`).join('')}</td>`
+        : `<td class="emails empty">—</td>`;
+
+      const siteHtml = l.website
+        ? `<a href="${l.website}" target="_blank" rel="noopener">${new URL(l.website).hostname}</a>`
+        : '—';
+
+      const ratingHtml = l.rating
+        ? `⭐ ${l.rating} <small style="color:var(--text3)">(${l.reviews ?? 0})</small>`
+        : '—';
+
+      const hasEmail = l.emails ? `<span class="badge badge-green">✓ email</span>` : `<span class="badge badge-gray">sem email</span>`;
+
+      body.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td style="color:var(--text3);font-size:.75rem">${l.id}</td>
+          <td class="name">${escHtml(l.name)}<br/>${hasEmail}</td>
+          <td>${escHtml(l.niche)}</td>
+          <td>${escHtml(l.location)}</td>
+          ${emailHtml}
+          <td>${escHtml(l.phone || '—')}</td>
+          <td>${siteHtml}</td>
+          <td>${ratingHtml}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteLead(${l.id}, this)" title="Remover">✕</button>
+          </td>
+        </tr>
+      `);
+    });
+  }
+
+  function renderPagination(total, page, perPage) {
+    const pages = Math.ceil(total / perPage);
+    const el    = document.getElementById('pagination');
+    if (pages <= 1) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '';
+
+    const prev = document.createElement('button');
+    prev.textContent = '← Anterior';
+    prev.disabled = page <= 1;
+    prev.onclick = () => loadLeads(page - 1);
+    el.appendChild(prev);
+
+    const info = document.createElement('span');
+    info.className = 'page-info';
+    info.textContent = `Página ${page} de ${pages} (${total} leads)`;
+    el.appendChild(info);
+
+    const next = document.createElement('button');
+    next.textContent = 'Próxima →';
+    next.disabled = page >= pages;
+    next.onclick = () => loadLeads(page + 1);
+    el.appendChild(next);
+  }
+
+  function updateStats(total, leads) {
+    document.getElementById('s-total').textContent = total;
+    const withEmail = leads.filter(l => l.emails).length;
+    document.getElementById('s-emails').textContent = withEmail;
+    document.getElementById('s-noemail').textContent = leads.length - withEmail;
+  }
+
+  async function startSearch() {
+    const niche    = document.getElementById('niche').value.trim();
+    const location = document.getElementById('location').value.trim();
+    const apiKey   = document.getElementById('api-key').value.trim();
+    const scrape   = document.getElementById('scrape-emails').checked;
+
+    if (!niche || !location) {
+      toast('Preencha o nicho e a localização.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-search');
+    btn.disabled = true;
+    btn.textContent = 'Buscando...';
+
+    const box = document.getElementById('progress-box');
+    box.style.display = 'block';
+    box.innerHTML = '';
+
+    const res = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ niche, location, api_key: apiKey, scrape_emails: scrape }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      toast(err.error || 'Erro ao iniciar busca.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Buscar';
+      return;
+    }
+
+    const { job_id } = await res.json();
+    const es = new EventSource(`/api/progress/${job_id}`);
+
+    es.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      const p = document.createElement('p');
+      p.textContent = '› ' + msg.text;
+      if (msg.done) p.className = msg.text.startsWith('Erro') ? 'err' : 'ok';
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+
+      if (msg.done) {
+        es.close();
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Buscar`;
+        loadLeads(1);
+        if (!msg.text.startsWith('Erro')) toast('Busca concluída!', 'success');
+      }
+    };
+
+    es.onerror = () => {
+      es.close();
+      btn.disabled = false;
+      btn.textContent = 'Buscar';
+    };
+  }
+
+  async function deleteLead(id, btn) {
+    btn.disabled = true;
+    await fetch(`/api/leads/${id}`, { method: 'DELETE' });
+    loadLeads(currentPage);
+    toast('Lead removido.');
+  }
+
+  async function clearLeads() {
+    if (!confirm('Remover todos os leads com os filtros atuais?')) return;
+    const niche    = document.getElementById('f-niche').value.trim();
+    const location = document.getElementById('f-location').value.trim();
+    const params   = new URLSearchParams();
+    if (niche)    params.set('niche', niche);
+    if (location) params.set('location', location);
+    await fetch('/api/leads?' + params, { method: 'DELETE' });
+    loadLeads(1);
+    toast('Leads removidos.');
+  }
+
+  function exportCSV() {
+    const niche    = document.getElementById('f-niche').value.trim();
+    const location = document.getElementById('f-location').value.trim();
+    const onlyEmail = document.getElementById('f-email').checked;
+    const params   = new URLSearchParams();
+    if (niche)     params.set('niche', niche);
+    if (location)  params.set('location', location);
+    if (onlyEmail) params.set('only_email', 'true');
+    window.location.href = '/api/export?' + params;
+  }
+
+  function escHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  let toastTimer;
+  function toast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+  }
+
+  // Initial load
+  loadLeads(1);
+</script>
+</body>
+</html>
